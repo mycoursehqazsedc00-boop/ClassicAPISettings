@@ -987,7 +987,13 @@ function CAS.ShowExportImportDialog(mode)
     if mode == "export" then
         exportDialog.title:SetText("Export ClassicAPI Settings")
         exportDialog.hint:SetText("Press Ctrl+C to copy your modified ClassicAPI settings string:")
+        if type(exportDialog.editBox.SetReadOnly) == "function" then
+            exportDialog.editBox:SetReadOnly(false)
+        end
         exportDialog.editBox:SetText(CAS.ExportCurrentSettings())
+        if type(exportDialog.editBox.SetReadOnly) == "function" then
+            exportDialog.editBox:SetReadOnly(true)
+        end
         exportDialog.editBox:SetFocus()
         exportDialog.editBox:HighlightText()
         exportDialog.actionBtn:SetText("Select All")
@@ -998,6 +1004,9 @@ function CAS.ShowExportImportDialog(mode)
     else
         exportDialog.title:SetText("Import ClassicAPI Settings")
         exportDialog.hint:SetText("Paste a CAS1|... string below and click Apply Import:")
+        if type(exportDialog.editBox.SetReadOnly) == "function" then
+            exportDialog.editBox:SetReadOnly(false)
+        end
         exportDialog.editBox:SetText("")
         exportDialog.editBox:SetFocus()
         exportDialog.actionBtn:SetText("Apply Import")

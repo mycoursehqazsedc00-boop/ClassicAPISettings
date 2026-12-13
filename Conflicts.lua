@@ -4,8 +4,8 @@
 ClassicAPISettings = ClassicAPISettings or {}
 local CAS = ClassicAPISettings
 
-CAS.TARGET_CLASSICAPI_VERSION = 12309
-CAS.TARGET_CLASSICAPI_STRING = "v1.23.9"
+CAS.TARGET_CLASSICAPI_VERSION = 12502
+CAS.TARGET_CLASSICAPI_STRING = "v1.25.2"
 
 CAS.Mods = {
     classicapi = false,
@@ -15,6 +15,7 @@ CAS.Mods = {
     nampower = false,
     nampowerVersion = nil,
     unitxp = false,
+    unitxpVersion = nil,
     superwow = false,
     superwowVersion = nil,
     weirdutils = false,
@@ -103,8 +104,17 @@ function CAS.DetectMods()
         m.nampowerVersion = nil
     end
 
-    -- UnitXP SP3
+    -- UnitXP SP3 (brues-code v94+ exposes UnitXP("version", "tag") -> "v94")
     m.unitxp = (type(UnitXP) == "function") and pcall(UnitXP, "nop", "nop") or false
+    m.unitxpVersion = nil
+    if m.unitxp then
+        local okTag, tag = pcall(UnitXP, "version", "tag")
+        if okTag and type(tag) == "string" and tag ~= "" then
+            m.unitxpVersion = tag
+        else
+            m.unitxpVersion = "detected"
+        end
+    end
 
     -- SuperWoW
     if SUPERWOW_VERSION ~= nil then
@@ -134,6 +144,14 @@ end
 
 local function GetUnitXPFpsCap(cmd)
     if not CAS.Mods.unitxp then return 0 end
+    -- UnitXP SP3 v94+ stores settings in UXP_* CVars
+    local cvarName = (cmd == "FPScap") and "UXP_FPSCap" or ((cmd == "backgroundFPScap") and "UXP_BackgroundFPSCap" or nil)
+    if cvarName then
+        local cv = tonumber(CAS.SafeGetCVar(cvarName))
+        if cv then
+            return cv
+        end
+    end
     local ok, val = pcall(UnitXP, cmd)
     if ok and type(val) == "number" then
         return val
@@ -209,7 +227,7 @@ function CAS.ScanOverlaps()
         AddOverlap(
             "HIGH",
             "no_classicapi",
-            "ClassicAPI.dll not detected (v1.23.9+ required)",
+            "ClassicAPI.dll not detected (" .. CAS.TARGET_CLASSICAPI_STRING .. "+ required)",
             "ClassicAPI is not loaded. Download ClassicAPI " .. CAS.TARGET_CLASSICAPI_STRING .. "+, add ClassicAPI.dll to dlls.txt, and launch via VanillaFixes.exe.",
             {}
         )
@@ -221,7 +239,7 @@ function CAS.ScanOverlaps()
             "WARN",
             "classicapi_outdated",
             "Outdated ClassicAPI detected (" .. tostring(m.classicapiVersion) .. " < " .. CAS.TARGET_CLASSICAPI_STRING .. ")",
-            "This addon targets ClassicAPI " .. CAS.TARGET_CLASSICAPI_STRING .. "+. Settings marked [Req v1.23.9+] (ActionCam, maxFPSLoading, friendly nameplate class colors, /addons) cannot run until you update ClassicAPI.dll.",
+            "This addon targets ClassicAPI " .. CAS.TARGET_CLASSICAPI_STRING .. "+. Newer APIs (ActionCam, zero-alloc buffers, solo SetRaidTarget, EditBox:SetReadOnly, C_QuestLog.GetQuestDialogInfo) require updating ClassicAPI.dll.",
             {}
         )
     end
@@ -432,13 +450,20 @@ function CAS.ScanOverlaps()
         )
     end
 
-    -- 14. ActionCam vs UnitXP SP3 Camera
+    -- 14. ActionCam vs UnitXP SP3 Camera (check UXP_* CVars on v94+ as well)
     if m.unitxp and anyActionCam then
+        local activeUxpCam = {}
+        if CAS.SafeGetCVar("UXP_CameraFollowTarget") == "1" then table.insert(activeUxpCam, "UXP_CameraFollowTarget") end
+        if CAS.SafeGetCVar("UXP_CameraOrganicSmooth") == "1" then table.insert(activeUxpCam, "UXP_CameraOrganicSmooth") end
+        if (tonumber(CAS.SafeGetCVar("UXP_CameraVerticalDisplacement")) or 0) ~= 0 then table.insert(activeUxpCam, "UXP_CameraVerticalDisplacement") end
+        if (tonumber(CAS.SafeGetCVar("UXP_CameraHorizontalDisplacement")) or 0) ~= 0 then table.insert(activeUxpCam, "UXP_CameraHorizontalDisplacement") end
+        if (tonumber(CAS.SafeGetCVar("UXP_CameraPitch")) or 0) ~= 0 then table.insert(activeUxpCam, "UXP_CameraPitch") end
+        local extra = (table.getn(activeUxpCam) > 0) and (" Active UnitXP CVars: " .. table.concat(activeUxpCam, ", ") .. ".") or ""
         AddOverlap(
             "INFO",
             "actioncam_unitxp_camera",
             "ClassicAPI ActionCam + UnitXP SP3 Camera",
-            "UnitXP SP3 also offers camera displacement, pitch, follow-target, and organic smoothing. Avoid enabling conflicting camera offsets in both mods at the same time.",
+            "UnitXP SP3 also offers camera displacement, pitch, follow-target, and organic smoothing. Avoid enabling conflicting camera offsets in both mods at the same time." .. extra,
             { "test_cameraOverShoulder", "test_cameraDynamicPitch", "test_cameraTargetFocusEnemyEnable", "cameraZSmooth" }
         )
     end
@@ -457,6 +482,23 @@ function CAS.ScanOverlaps()
                 function()
                     if CAS.OpenKeyBindings then CAS.OpenKeyBindings() end
                 end
+            )
+        end
+    end
+
+    -- 16. Solo SetRaidTarget (ClassicAPI v1.24.2+ vs Nampower NP_EnableLocalSetRaidTarget / SuperWoW)
+    if m.classicapiVersionNum >= 12402 then
+        local npLocalMark = m.nampower and (CAS.SafeGetCVar("NP_EnableLocalSetRaidTarget") ~= "0")
+        if npLocalMark or m.superwow then
+            local others = {}
+            if npLocalMark then table.insert(others, "Nampower (NP_EnableLocalSetRaidTarget)") end
+            if m.superwow then table.insert(others, "SuperWoW") end
+            AddOverlap(
+                "INFO",
+                "solo_raid_target_overlap",
+                "Solo SetRaidTarget provided by multiple mods",
+                "ClassicAPI v1.24.2+ natively supports client-side solo SetRaidTarget(unit, index) alongside " .. table.concat(others, " and ") .. ". Addons such as SoloRaidTargetIcons/BananaBar handle priority automatically, but keep only one solo-marking method in custom macros.",
+                {}
             )
         end
     end

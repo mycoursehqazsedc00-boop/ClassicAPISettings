@@ -1,22 +1,22 @@
-# ClassicAPI Settings (for ClassicAPI v1.23.9+)
+# ClassicAPI Settings (for ClassicAPI v1.25.2+)
 
-A lightweight, Vanilla-styled companion settings panel, profile & preset manager, custom boss ID registry, and cross-mod overlap detector built for **ClassicAPI v1.23.9+** on World of Warcraft 1.12.1 / Turtle WoW.
+A lightweight, Vanilla-styled companion settings panel, profile & preset manager, custom boss ID registry, and cross-mod overlap detector built for **ClassicAPI v1.25.2+** on World of Warcraft 1.12.1 / Turtle WoW.
 
-> **Version Compatibility:** Targets **ClassicAPI v1.23.9+** (`CLASSIC_API_VERSION >= 12309`). If ClassicAPI is missing or older than `v1.23.9`, the addon prints a login warning recommending an update, keeps all UI entries visible, and tags unsupported settings with `[Req v1.23.9+]` (plus tooltip and chat warnings if clicked) instead of hiding or crashing.
+> **Version Compatibility:** Targets **ClassicAPI v1.25.2+** (`CLASSIC_API_VERSION >= 12502`). If ClassicAPI is missing or older than `v1.25.2`, the addon prints a login warning recommending an update, keeps all UI entries visible, and tags unsupported settings with `[Req ...]` (plus tooltip and chat warnings if clicked) instead of hiding or crashing.
 
 ## Client DLL Mods
 
-- **ClassicAPI v1.23.9+** *(Required for settings)* — Reads and writes ClassicAPI CVars (`GetCVar`, `GetCVarDefault`, `C_CVar.SetCVar`, `C_CVar.DoesCVarExist`, `C_CVar.GetCVarInfo`), listens to `CVAR_UPDATE` for live UI sync, manages `C_PlayerCache`, `GetMaxAnimFramerate` / `SetMaxAnimFramerate`, `C_VoiceChat` TTS voices/test playback, `C_InstanceEncounter.AddBossCreatureID` / `RemoveBossCreatureID`, `UnitCreatureID`, and launches built-in tools (`C_SettingsUtil.OpenSettingsPanel`, `/profiler`, `/etrace`, `/framestack`, `/tinspect`, `/luaerrors`, `/classicapi`, `/addons`, `/replay`).
-- **UnitXP SP3** *(Optional — detected for overlap checks)* — Reads `UnitXP("FPScap")` and `UnitXP("backgroundFPScap")` to warn when both ClassicAPI and UnitXP SP3 are capping FPS simultaneously, and flags ActionCam + UnitXP SP3 camera overlap.
-- **Nampower** *(Optional — detected for status display)* — Checks `GetNampowerVersion()` in the Overlaps & Status overview.
-- **SuperWoW** *(Optional — detected for status display)* — Checks `SUPERWOW_VERSION` / `SUPERWOW_STRING` in the Overlaps & Status overview.
+- **ClassicAPI v1.25.2+** *(Required for settings)* — Reads and writes ClassicAPI CVars (`GetCVar`, `GetCVarDefault`, `C_CVar.SetCVar`, `C_CVar.DoesCVarExist`, `C_CVar.GetCVarInfo`), listens to `CVAR_UPDATE` for live UI sync, manages `C_PlayerCache`, `GetMaxAnimFramerate` / `SetMaxAnimFramerate`, `C_VoiceChat` TTS voices/test playback, `C_InstanceEncounter.AddBossCreatureID` / `RemoveBossCreatureID`, `UnitCreatureID`, `EditBox:SetReadOnly` (read-only `CAS1|` export dialog), and launches built-in tools (`C_SettingsUtil.OpenSettingsPanel`, `/profiler`, `/etrace`, `/framestack`, `/tinspect`, `/luaerrors`, `/classicapi`, `/addons`, `/replay`).
+- **UnitXP SP3 (v94+ / legacy)** *(Optional — detected for overlap checks)* — Reads `UnitXP("version", "tag")` (e.g. `v94`), `UXP_FPSCap` / `UXP_BackgroundFPSCap` (falling back to `UnitXP("FPScap")` / `UnitXP("backgroundFPScap")` on older builds), and `UXP_Camera*` CVars to warn when both ClassicAPI and UnitXP SP3 are capping FPS or modifying camera settings simultaneously.
+- **Nampower** *(Optional — detected for status & overlap checks)* — Checks `GetNampowerVersion()` and `NP_EnableLocalSetRaidTarget` for solo `SetRaidTarget` overlap notices.
+- **SuperWoW** *(Optional — detected for status & overlap checks)* — Checks `SUPERWOW_VERSION` / `SUPERWOW_STRING` in the Overlaps & Status overview.
 - **WeirdUtils** *(Optional — detected for overlap checks)* — Inspects `GetWeirdUtilsVersion()` to detect overlapping modules (`dpslog`, `interact`, `bigcursor`).
 
 Written in strict **Lua 5.0** with zero external library dependencies.
 
 ## Features
 
-- **Vanilla 1.12 Interface:** Standard `UI-DialogBox` window titled `ClassicAPI Settings (v1.23.9+)`, bottom bar showing `Target: v1.23.9+ | Installed: <version>`, `UIPanelScrollFrame` with mouse-wheel scrolling, `Escape` key close (`UISpecialFrames`), draggable frame with saved position, and a draggable Vanilla minimap button.
+- **Vanilla 1.12 Interface:** Standard `UI-DialogBox` window titled `ClassicAPI Settings (v1.25.2+)`, bottom bar showing `Target: v1.25.2+ | Installed: <version>`, `UIPanelScrollFrame` with mouse-wheel scrolling, `Escape` key close (`UISpecialFrames`), draggable frame with saved position, and a draggable Vanilla minimap button.
 - **Cross-Tab Search & "Modified Only (N)" Filter:** Instantly filter all settings across all 5 tabs by name, CVar, or description with a live match counter, or toggle **Modified Only (N)** to review only CVars changed from their defaults.
 - **Visual Dependency Dimming:** Dependent child settings (e.g. `maxFPS` when `useMaxFPS=0`, ActionCam sliders when `CameraKeepCharacterCentered=1`, Soft Target sub-options when disabled, `cameraZSmooth` when `CameraReduceUnexpectedMovement=0`) automatically dim to ~48% opacity and explain why in their hover tooltip (`[INACTIVE] ...`).
 - **Safe Editing (`Undo`, `Reset Tab`, Confirmation Popups & `Reload UI!`):**
@@ -38,7 +38,7 @@ Written in strict **Lua 5.0** with zero external library dependencies.
 - **Persistent Custom Boss Creature IDs (`C_InstanceEncounter`, v1.23.9+):** Register custom Turtle WoW boss creature IDs by number or directly from your current target (`Add Current Target` / `/capi addboss`). Saved IDs are automatically re-registered on every `PLAYER_LOGIN` / `/reload` so `boss1..5`, `ENCOUNTER_START/END`, and Damage Meter sessions track them.
 - **Cross-Mod Overlap & Conflict Detector (`Overlaps` Tab + Inline Badges):**
   - Displays inline `[!]` / `[i]` badges and detailed tooltip explanations next to affected settings.
-  - Detects and provides one-click **Quick Fix** actions for 15 checks including missing/outdated ClassicAPI, Soft Interact without `INTERACTTARGET` keybind, ActionCam blocked by `CameraKeepCharacterCentered=1`, ActionCam + UnitXP SP3 Camera, WeirdUtils `dpslog`/`interact`/`bigcursor`, UnitXP SP3 `FPScap`/`backgroundFPScap`, `advancedCombatLoggingMovement` without `advancedCombatLogging`, `scriptProfile`, `countdownForCooldowns` vs `pfUI`/`OmniCC`/`tullaCC`, damage meters, `_LazyPig`, default nameplate alpha vs `pfUI`, and `!BugGrabber`.
+  - Detects and provides one-click **Quick Fix** actions for 16 checks including missing/outdated ClassicAPI, Soft Interact without `INTERACTTARGET` keybind, ActionCam blocked by `CameraKeepCharacterCentered=1`, ActionCam + UnitXP SP3 Camera (`UXP_Camera*`), solo `SetRaidTarget` (ClassicAPI `v1.24.2+` vs Nampower `NP_EnableLocalSetRaidTarget` / SuperWoW), WeirdUtils `dpslog`/`interact`/`bigcursor`, UnitXP SP3 `UXP_FPSCap`/`UXP_BackgroundFPSCap`, `advancedCombatLoggingMovement` without `advancedCombatLogging`, `scriptProfile`, `countdownForCooldowns` vs `pfUI`/`OmniCC`/`tullaCC`, damage meters, `_LazyPig`, default nameplate alpha vs `pfUI`, and `!BugGrabber`.
 - **Tools & Built-in Presets (`Tools` Tab):** Quick buttons for `/profiler`, `/profiler widget`, `/etrace`, `/framestack`, `/tinspect`, `/luaerrors`, `/classicapi`, `/addons` (`v1.23.9+`), `/replay`, ClassicAPI's built-in Options panel, `ReloadUI()`, built-in presets (*Recommended QoL*, *Raid Performance*, *Combat Log & Replay*), and *Reset All ClassicAPI CVars to Default*.
 
 ## Slash Commands
