@@ -129,7 +129,7 @@ CAS.Tabs = {
     },
     {
         id = "softtarget",
-        title = "Soft Target",
+        title = "Targeting",
         items = {
             {
                 kind = "bindings_bar",
@@ -338,6 +338,163 @@ CAS.Tabs = {
                 label = "World Icon Far Dist (yds)",
                 desc = "Distance where icon returns to normal size (default 40).",
                 min = 10, max = 80, step = 2, fmt = "%d",
+            },
+
+            { kind = "header", label = "Soft Target Auto-Tooltip (v1.24.3+)" },
+            {
+                kind = "bool",
+                key = "SoftTargetTooltipInteract",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                dependsOn = { { cvar = "SoftTargetInteract", values = { "2", "3" }, reason = "Soft Interact is Off" } },
+                label = "Auto-Tooltip for Soft Interact",
+                desc = "Automatically show GameTooltip for the active softinteract object without hovering your mouse over it.",
+            },
+            {
+                kind = "bool",
+                key = "SoftTargetTooltipLocked",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "Auto-Tooltip for Locked Target",
+                desc = "Automatically show GameTooltip for your current locked target without mouseover.",
+            },
+            {
+                kind = "bool",
+                key = "SoftTargetTooltipEnemy",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                dependsOn = { { cvar = "SoftTargetEnemy", values = { "2", "3" }, reason = "Soft Enemy is Off" } },
+                label = "Auto-Tooltip for Soft Enemy",
+                desc = "Automatically show GameTooltip for the active softenemy unit without mouseover.",
+            },
+            {
+                kind = "bool",
+                key = "SoftTargetTooltipFriend",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                dependsOn = { { cvar = "SoftTargetFriend", values = { "2", "3" }, reason = "Soft Friend is Off" } },
+                label = "Auto-Tooltip for Soft Friend",
+                desc = "Automatically show GameTooltip for the active softfriend unit without mouseover.",
+            },
+            {
+                kind = "slider",
+                key = "SoftTargetTooltipDurationMs",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "Soft Target Tooltip Duration (ms)",
+                desc = "Milliseconds before the auto-tooltip fades out (default 2000; 0 keeps it visible).",
+                min = 0, max = 10000, step = 250, fmt = "%dms",
+            },
+
+            { kind = "header", label = "Scored Tab-Targeting & Auto-Target (v1.25.2+)" },
+            {
+                kind = "bool",
+                key = "TargetNearestUseNew",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Enable Scored Tab-Targeting (Retail/Era Style)",
+                desc = "Upgrades Tab (TargetNearestEnemy/Friend) to use ClassicAPI's scored priority list instead of raw nearest distance.",
+            },
+            {
+                kind = "cycle",
+                key = "TargetPriorityCombatLock",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = { { cvar = "TargetNearestUseNew", values = { "1" }, reason = "Scored Tab-Targeting is Off" } },
+                label = "Combat Lock Priority",
+                desc = "Prioritize enemies in combat while you are attacking (0=Off, 1=In Combat, 2=In Combat & Attacking).",
+                options = {
+                    { value = "0", label = "Off (0)" },
+                    { value = "1", label = "In Combat (1)" },
+                    { value = "2", label = "Attacking (2)" },
+                },
+            },
+            {
+                kind = "bool",
+                key = "TargetPriorityCombatLockContextualRelaxation",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = {
+                    { cvar = "TargetNearestUseNew", values = { "1" }, reason = "Scored Tab-Targeting is Off" },
+                    { cvar = "TargetPriorityCombatLock", values = { "1", "2" }, reason = "Combat Lock Priority is Off" },
+                },
+                label = "Relax Combat Lock When None Ahead",
+                desc = "Only prioritize in-combat enemies when at least one is in front of the camera (default 1).",
+            },
+            {
+                kind = "cycle",
+                key = "TargetPriorityAllowAnyOnScreen",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = { { cvar = "TargetNearestUseNew", values = { "1" }, reason = "Scored Tab-Targeting is Off" } },
+                label = "Allow Any On-Screen Fallback",
+                desc = "When current target does not qualify: 0=Strict, 1=Include out-of-combat on screen, 2=Also out-of-range/behind.",
+                options = {
+                    { value = "0", label = "Strict (0)" },
+                    { value = "1", label = "On-Screen (1)" },
+                    { value = "2", label = "Any Fallback (2)" },
+                },
+            },
+            {
+                kind = "bool",
+                key = "TargetPriorityContinueFromManualTarget",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = { { cvar = "TargetNearestUseNew", values = { "1" }, reason = "Scored Tab-Targeting is Off" } },
+                label = "Continue Cycle After Manual Click",
+                desc = "1 continues Tab cycle after a manually clicked unit; 0 restarts from the highest-priority unit.",
+            },
+            {
+                kind = "slider",
+                key = "TargetPriorityAutoTargetIgnoreWindow",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = { { cvar = "TargetNearestUseNew", values = { "1" }, reason = "Scored Tab-Targeting is Off" } },
+                label = "Auto-Target Ignore Window (ms)",
+                desc = "Milliseconds after an auto-target (e.g. attacker) before it anchors your Tab cycle (default 500).",
+                min = 0, max = 3000, step = 100, fmt = "%dms",
+            },
+            {
+                kind = "cycle",
+                key = "TargetPriorityPvp",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = { { cvar = "TargetNearestUseNew", values = { "1" }, reason = "Scored Tab-Targeting is Off" } },
+                label = "PvP Target Priority",
+                desc = "In duels, FFA PvP, or BGs: 0=None, 1=PvP Players & Bosses, 2=All PvP Flagged, 3=PvP Players Only.",
+                options = {
+                    { value = "0", label = "None (0)" },
+                    { value = "1", label = "Players/Boss (1)" },
+                    { value = "2", label = "All Flagged (2)" },
+                    { value = "3", label = "Players Only (3)" },
+                },
+            },
+            {
+                kind = "bool",
+                key = "TargetPriorityPvpLock",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = {
+                    { cvar = "TargetNearestUseNew", values = { "1" }, reason = "Scored Tab-Targeting is Off" },
+                    { cvar = "TargetPriorityPvp", values = { "2" }, reason = "Requires TargetPriorityPvp = 2" },
+                },
+                label = "PvP Target Lock (When PvP Priority = 2)",
+                desc = "When targeting a PvP unit in a duel/BG/FFA, restrict Tab cycle strictly to PvP units.",
+            },
+            {
+                kind = "bool",
+                key = "TargetAutoEnemy",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Auto-Target Soft Enemy on Cast [Char]",
+                desc = "Harmful spell landing on softenemy sets it as your loose target (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "TargetAutoFriend",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Auto-Target Soft Friend on Cast [Char]",
+                desc = "Helpful spell landing on softfriend sets it as your loose target (default 0).",
+            },
+            {
+                kind = "bool",
+                key = "TargetEnemyAttacker",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Auto-Target Attacker When Hit [Char]",
+                desc = "Automatically target an enemy that hits or casts at you when you have no target (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "TargetAutoLock",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Lock Auto-Acquired Targets [Char]",
+                desc = "1 locks targets set by the game (attackers/interact); 0 keeps them as loose targets (default 1).",
             },
         },
     },
@@ -672,6 +829,86 @@ CAS.Tabs = {
                 desc = "How far to the sides and above the character the camera checks for a clear view (default 6).",
                 min = 1, max = 15, step = 0.5, fmt = "%.1f",
             },
+
+            { kind = "header", label = "Camera Follow Target & Movement (v1.25.2+)" },
+            {
+                kind = "bool",
+                key = "CameraFollowTarget",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Camera Follow Target",
+                desc = "Automatically rotates the camera toward your current target (watch for overlap with UnitXP SP3 UXP_CameraFollowTarget).",
+            },
+            {
+                kind = "bool",
+                key = "CameraFollowTargetCombat",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = { { cvar = "CameraFollowTarget", values = { "1" }, reason = "Camera Follow Target is Off" } },
+                label = "Follow Target Only in Combat",
+                desc = "Only rotate the camera toward your target while in combat (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "CameraFollowTargetPvp",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                dependsOn = { { cvar = "CameraFollowTarget", values = { "1" }, reason = "Camera Follow Target is Off" } },
+                label = "Follow Target in PvP",
+                desc = "Allow Camera Follow Target during duels, battlegrounds, and PvP combat (default 0).",
+            },
+            {
+                kind = "bool",
+                key = "CameraFollowOnStick",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Camera Follow Movement Direction",
+                desc = "Smoothly rotates the camera behind your movement direction.",
+            },
+            {
+                kind = "slider",
+                key = "CameraFollowYawSpeed",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Camera Follow Yaw Speed",
+                desc = "Horizontal turn speed for Camera Follow (0 disables side turn, default 1.0).",
+                min = 0, max = 5, step = 0.1, fmt = "%.1f",
+            },
+            {
+                kind = "slider",
+                key = "CameraFollowPitchSpeed",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Camera Follow Pitch Speed",
+                desc = "Vertical tilt speed for Camera Follow (0 disables pitch tilt, default 1.0).",
+                min = 0, max = 5, step = 0.1, fmt = "%.1f",
+            },
+            {
+                kind = "slider",
+                key = "CameraFollowPitchStrength",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Camera Follow Pitch Strength",
+                desc = "How strongly terrain slope affects pitch tilt (0.0 to 1.0, default 0.7).",
+                min = 0, max = 1, step = 0.05, fmt = "%.2f",
+            },
+            {
+                kind = "slider",
+                key = "CameraFollowPitchOffset",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Camera Follow Pitch Offset (deg)",
+                desc = "Target downward angle in degrees that the camera tilts toward (default 15).",
+                min = -30, max = 45, step = 1, fmt = "%d",
+            },
+            {
+                kind = "slider",
+                key = "CameraFollowPitchDeadZone",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Camera Follow Pitch Dead Zone (deg)",
+                desc = "Degrees from goal angle before the camera starts tilting (default 5).",
+                min = 0, max = 30, step = 1, fmt = "%d",
+            },
+            {
+                kind = "slider",
+                key = "CameraFollowSnapCharacterAngle",
+                minVersion = 12502, minVersionStr = "v1.25.2",
+                label = "Snap Character Angle (deg)",
+                desc = "Turns character toward camera when moving beyond this angle difference (0 disables, default 45).",
+                min = 0, max = 180, step = 5, fmt = "%d",
+            },
         },
     },
     {
@@ -695,6 +932,56 @@ CAS.Tabs = {
 
             { kind = "header", label = "Combat Log & 3D Encounter Replay" },
             {
+                kind = "actions",
+                label = "Combat Log Presets",
+                buttons = {
+                    {
+                        label = "Off",
+                        width = 62,
+                        minVersion = 12403, minVersionStr = "v1.24.3",
+                        tip = "classicCombatLogging=0, advanced=0, movement=0 (only stock WoWCombatLog.txt).",
+                        func = function()
+                            CAS.SafeSetCVar("classicCombatLogging", "0")
+                            CAS.SafeSetCVar("advancedCombatLogging", "0")
+                            CAS.SafeSetCVar("advancedCombatLoggingMovement", "0")
+                        end,
+                    },
+                    {
+                        label = "Standard",
+                        width = 76,
+                        minVersion = 12403, minVersionStr = "v1.24.3",
+                        tip = "classicCombatLogging=1, advanced=0, movement=0 (Classic Era format).",
+                        func = function()
+                            CAS.SafeSetCVar("classicCombatLogging", "1")
+                            CAS.SafeSetCVar("advancedCombatLogging", "0")
+                            CAS.SafeSetCVar("advancedCombatLoggingMovement", "0")
+                        end,
+                    },
+                    {
+                        label = "Advanced",
+                        width = 80,
+                        minVersion = 12403, minVersionStr = "v1.24.3",
+                        tip = "classicCombatLogging=1, advanced=1, movement=0 (includes unit stats & positions).",
+                        func = function()
+                            CAS.SafeSetCVar("classicCombatLogging", "1")
+                            CAS.SafeSetCVar("advancedCombatLogging", "1")
+                            CAS.SafeSetCVar("advancedCombatLoggingMovement", "0")
+                        end,
+                    },
+                    {
+                        label = "Adv + Move",
+                        width = 88,
+                        minVersion = 12403, minVersionStr = "v1.24.3",
+                        tip = "classicCombatLogging=1, advanced=1, movement=1 (full 3D /replay recording).",
+                        func = function()
+                            CAS.SafeSetCVar("classicCombatLogging", "1")
+                            CAS.SafeSetCVar("advancedCombatLogging", "1")
+                            CAS.SafeSetCVar("advancedCombatLoggingMovement", "1")
+                        end,
+                    },
+                },
+            },
+            {
                 kind = "slider",
                 key = "combatLogRetentionTime",
                 label = "Combat Log Retention (sec)",
@@ -703,16 +990,27 @@ CAS.Tabs = {
             },
             {
                 kind = "bool",
+                key = "classicCombatLogging",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "Classic Era Combat Log File",
+                desc = "Writes the timestamped Classic Era format combat log file when /combatlog is active (default 1). Required for Advanced & Movement logs.",
+            },
+            {
+                kind = "bool",
                 key = "advancedCombatLogging",
+                dependsOn = { { cvar = "classicCombatLogging", values = { "1" }, reason = "Classic Era Combat Log File is Off" } },
                 label = "Advanced Combat Logging",
-                desc = "Write unit health, power, position, and level into WoWCombatLog.txt (Classic Era format).",
+                desc = "Write unit health, power, position, and level into the Classic Era combat log file.",
             },
             {
                 kind = "bool",
                 key = "advancedCombatLoggingMovement",
-                dependsOn = { { cvar = "advancedCombatLogging", values = { "1" }, reason = "Advanced Combat Logging is Off" } },
+                dependsOn = {
+                    { cvar = "classicCombatLogging", values = { "1" }, reason = "Classic Era Combat Log File is Off" },
+                    { cvar = "advancedCombatLogging", values = { "1" }, reason = "Advanced Combat Logging is Off" },
+                },
                 label = "Advanced Combat Log Movement File",
-                desc = "Write unit movement tracks to a companion file while Advanced Combat Logging is on. Required for /replay.",
+                desc = "Write unit movement tracks to a companion file while Classic & Advanced Combat Logging are on. Required for /replay.",
             },
             {
                 kind = "actions",
@@ -831,6 +1129,131 @@ CAS.Tabs = {
                 label = "Non-Target Nameplate Alpha",
                 desc = "Alpha of non-target default Blizzard nameplates (default 0.5).",
                 min = 0.1, max = 1.0, step = 0.05, fmt = "%.2f",
+            },
+
+            { kind = "header", label = "Nameplate Unit Filters (Engine-Level, v1.24.3+)" },
+            {
+                kind = "actions",
+                label = "Filter Presets",
+                buttons = {
+                    {
+                        label = "All Default",
+                        width = 110,
+                        minVersion = 12403, minVersionStr = "v1.24.3",
+                        tip = "Restore all engine-level nameplate unit filters to ClassicAPI defaults.",
+                        func = function()
+                            CAS.SafeSetCVar("nameplateShowFriendlyPlayers", "1")
+                            CAS.SafeSetCVar("nameplateShowFriendlyNpcs", "1")
+                            CAS.SafeSetCVar("nameplateShowEnemyMinions", "1")
+                            CAS.SafeSetCVar("nameplateShowFriendlyPlayerMinions", "1")
+                            CAS.SafeSetCVar("nameplateShowFriendlyPlayerTotems", "0")
+                        end,
+                    },
+                    {
+                        label = "Raid FPS (Hide Minions)",
+                        width = 165,
+                        minVersion = 12403, minVersionStr = "v1.24.3",
+                        tip = "Hide enemy & friendly player pets, guardians, and totems at engine level to reduce raid nameplate CPU overhead.",
+                        func = function()
+                            CAS.SafeSetCVar("nameplateShowEnemyMinions", "0")
+                            CAS.SafeSetCVar("nameplateShowFriendlyPlayerMinions", "0")
+                        end,
+                    },
+                },
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowFriendlyPlayers",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "Show Friendly Player Nameplates",
+                desc = "Allow nameplates for friendly players (and their pets/guardians/totems) when friendly plates are enabled.",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowFriendlyNpcs",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "Show Friendly NPC Nameplates",
+                desc = "Allow nameplates for friendly NPCs when friendly plates are enabled.",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowEnemyMinions",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "Show Enemy Minions (Master: Pets/Guardians/Totems)",
+                desc = "Master switch that toggles enemy pets, guardians, and totems together.",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowEnemyPets",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "  Show Enemy Player Pets",
+                desc = "Show nameplates on enemy player pets (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowEnemyGuardians",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "  Show Enemy Player Guardians",
+                desc = "Show nameplates on enemy player guardians (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowEnemyTotems",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "  Show Enemy Player Totems",
+                desc = "Show nameplates on enemy player totems (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowFriendlyPlayerMinions",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "Show Friendly Player Minions (Master)",
+                desc = "Master switch that toggles friendly player pets, guardians, and totems together.",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowFriendlyPlayerPets",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "  Show Friendly Player Pets",
+                desc = "Show nameplates on friendly player pets (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowFriendlyPlayerGuardians",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "  Show Friendly Player Guardians",
+                desc = "Show nameplates on friendly player guardians (default 1).",
+            },
+            {
+                kind = "bool",
+                key = "nameplateShowFriendlyPlayerTotems",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                label = "  Show Friendly Player Totems",
+                desc = "Show nameplates on friendly player totems (default 0).",
+            },
+            {
+                kind = "bool",
+                key = "SoftTargetNameplateEnemy",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                dependsOn = { { cvar = "SoftTargetEnemy", values = { "2", "3" }, reason = "Soft Enemy is Off" } },
+                label = "Keep Nameplate on Soft Enemy",
+                desc = "Keep showing a nameplate for softenemy even when enemy plates are filtered.",
+            },
+            {
+                kind = "bool",
+                key = "SoftTargetNameplateFriend",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                dependsOn = { { cvar = "SoftTargetFriend", values = { "2", "3" }, reason = "Soft Friend is Off" } },
+                label = "Keep Nameplate on Soft Friend",
+                desc = "Keep showing a nameplate for softfriend even when its friendly nameplate filter is off.",
+            },
+            {
+                kind = "bool",
+                key = "SoftTargetNameplateInteract",
+                minVersion = 12403, minVersionStr = "v1.24.3",
+                dependsOn = { { cvar = "SoftTargetInteract", values = { "2", "3" }, reason = "Soft Interact is Off" } },
+                label = "Keep Nameplate on Soft Interact",
+                desc = "Keep showing a nameplate for softinteract even when its friendly nameplate filter is off.",
             },
 
             { kind = "header", label = "Bag Sorting & Name AutoComplete" },
@@ -988,6 +1411,7 @@ CAS.BuiltInPresets = {
         label = "Combat Log & Replay",
         desc = "Enables Advanced Combat Logging + Movement file and raises retention time to 600s for /replay.",
         apply = function()
+            CAS.SafeSetCVar("classicCombatLogging", "1")
             CAS.SafeSetCVar("advancedCombatLogging", "1")
             CAS.SafeSetCVar("advancedCombatLoggingMovement", "1")
             CAS.SafeSetCVar("combatLogRetentionTime", "600")

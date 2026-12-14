@@ -2,7 +2,7 @@
 ## Title: ClassicAPI Settings (v1.25.2+)
 ## Notes: Vanilla-styled settings panel, profiles, search, custom boss IDs, and cross-mod overlap detector built for ClassicAPI v1.25.2+.
 ## Author: Community
-## Version: 1.4.0
+## Version: 1.5.0
 ## SavedVariables: ClassicAPISettingsDB
 
 Conflicts.lua

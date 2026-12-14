@@ -848,7 +848,7 @@ local function BuildOverlapsTab(panel)
         local parts = {}
         table.insert(parts, "ClassicAPI: " .. (m.classicapi and ("|cff44ff44" .. m.classicapiVersion .. "|r") or "|cffff4444Not Found|r"))
         table.insert(parts, "Nampower: " .. (m.nampower and ("|cff44ff44" .. m.nampowerVersion .. "|r") or "|cff888888No|r"))
-        table.insert(parts, "UnitXP SP3: " .. (m.unitxp and "|cff44ff44Loaded|r" or "|cff888888No|r"))
+        table.insert(parts, "UnitXP SP3: " .. (m.unitxp and ("|cff44ff44" .. tostring(m.unitxpVersion or "Loaded") .. "|r") or "|cff888888No|r"))
         table.insert(parts, "SuperWoW: " .. (m.superwow and ("|cff44ff44" .. m.superwowVersion .. "|r") or "|cff888888No|r"))
         if m.weirdutils then
             local wList = {}
@@ -1719,10 +1719,10 @@ function CAS.CreateUI()
 
     local TAB_TIPS = {
         general = "Gameplay QoL, Focus keybinds, key-down casting, auto stand/dismount/unshift, cursors, cooldown numbers, and persistent player cache.",
-        softtarget = "Interact keybind status, Soft Interact, Soft Enemy, Soft Friend modes, arcs, ranges, and world/nameplate icon sizing.",
-        camera = "ActionCam presets and all 24 ActionCam CVars (Over-the-Shoulder, Dynamic Pitch, Head Movement, Target Focus, Vertical Smoothing, Indirect Visibility; v1.23.9+).",
-        combat = "Built-in Damage Meter, Combat Log retention, Advanced Combat Logging, and 3D Encounter Replay.",
-        perf = "Foreground/background/loading FPS limits, animation framerate, CPU profiling, nameplate appearance, bag sorting, AutoComplete, and TTS.",
+        softtarget = "Interact keybind status, Soft Interact/Enemy/Friend, Soft Target Auto-Tooltips, and Scored Tab-Targeting / Auto-Target (v1.25.2+).",
+        camera = "ActionCam presets, all 24 ActionCam CVars (v1.23.9+), and Camera Follow Target / Stick settings (v1.25.2+).",
+        combat = "Built-in Damage Meter, Combat Log File presets (classicCombatLogging), Advanced Combat Logging, and 3D Encounter Replay.",
+        perf = "Foreground/background/loading FPS limits, animation framerate, CPU profiling, Nameplate Unit Filters, bag sorting, AutoComplete, and TTS.",
         overlaps = "Detected client DLL mods and active cross-mod overlap warnings with one-click Quick Fix actions.",
         tools = "Quick launchers (/profiler, /etrace, /fstack, /addons, /replay), built-in presets, custom user profiles, Export/Import, and Custom Boss Creature IDs.",
     }

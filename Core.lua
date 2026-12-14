@@ -96,7 +96,7 @@ local function HandleSlash(msg)
         CAS.ToggleUI("overlaps")
     elseif cmd == "tools" or cmd == "profiles" then
         CAS.ToggleUI("tools")
-    elseif cmd == "soft" or cmd == "softtarget" then
+    elseif cmd == "soft" or cmd == "softtarget" or cmd == "targeting" then
         CAS.ToggleUI("softtarget")
     elseif cmd == "camera" or cmd == "actioncam" then
         CAS.ToggleUI("camera")
@@ -175,7 +175,7 @@ eventFrame:SetScript("OnEvent", function()
         if not CAS.Mods.classicapi then
             CAS.Print("|cffff3333WARNING:|r ClassicAPI.dll was NOT detected! Install ClassicAPI |cffffd200" .. CAS.TARGET_CLASSICAPI_STRING .. "+|r to use ClassicAPI Settings.")
         elseif CAS.Mods.classicapiOutdated then
-            CAS.Print("|cffffaa22WARNING:|r ClassicAPI |cffffffff" .. tostring(CAS.Mods.classicapiVersion) .. "|r detected. Please update ClassicAPI.dll to |cffffd200" .. CAS.TARGET_CLASSICAPI_STRING .. "+|r! Settings marked |cffff6633[Req v1.23.9+]|r will not work on older builds.")
+            CAS.Print("|cffffaa22WARNING:|r ClassicAPI |cffffffff" .. tostring(CAS.Mods.classicapiVersion) .. "|r detected. Please update ClassicAPI.dll to |cffffd200" .. CAS.TARGET_CLASSICAPI_STRING .. "+|r! Settings marked |cffff6633[Req ...]|r will not work on older builds.")
         elseif ClassicAPISettingsDB.warnOnLogin then
             local high, warn = CAS.GetOverlapCounts()
             if high > 0 or warn > 0 then

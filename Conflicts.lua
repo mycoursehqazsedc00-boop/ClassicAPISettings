@@ -293,7 +293,23 @@ function CAS.ScanOverlaps()
         end
     end
 
-    -- 4. Advanced Combat Logging Movement enabled without Advanced Combat Logging
+    -- 4a. Advanced / Movement Combat Logging enabled while classicCombatLogging=0 (v1.24.3+)
+    local classicLog = CAS.SafeGetCVar("classicCombatLogging")
+    if classicLog == "0" and (CAS.SafeGetCVar("advancedCombatLogging") == "1" or CAS.SafeGetCVar("advancedCombatLoggingMovement") == "1") then
+        AddOverlap(
+            "WARN",
+            "acl_classiclog_off",
+            "Advanced/Movement Combat Log blocked by classicCombatLogging=0",
+            "classicCombatLogging is 0, so the Classic Era combat log file and movement log are not written even though advanced/movement logging is enabled.",
+            { "classicCombatLogging", "advancedCombatLogging", "advancedCombatLoggingMovement" },
+            "Enable classicCombatLogging",
+            function()
+                CAS.SafeSetCVar("classicCombatLogging", "1")
+            end
+        )
+    end
+
+    -- 4b. Advanced Combat Logging Movement enabled without Advanced Combat Logging
     if CAS.SafeGetCVar("advancedCombatLoggingMovement") == "1" and CAS.SafeGetCVar("advancedCombatLogging") ~= "1" then
         AddOverlap(
             "WARN",
@@ -450,7 +466,22 @@ function CAS.ScanOverlaps()
         )
     end
 
-    -- 14. ActionCam vs UnitXP SP3 Camera (check UXP_* CVars on v94+ as well)
+    -- 14a. Double Camera Follow Target (ClassicAPI v1.25.2+ vs UnitXP SP3 v94+)
+    if m.unitxp and CAS.SafeGetCVar("CameraFollowTarget") == "1" and CAS.SafeGetCVar("UXP_CameraFollowTarget") == "1" then
+        AddOverlap(
+            "WARN",
+            "camera_follow_double",
+            "Double Camera Follow Target (ClassicAPI + UnitXP SP3)",
+            "Both ClassicAPI CameraFollowTarget=1 and UnitXP SP3 UXP_CameraFollowTarget=1 are active. Disable one to avoid competing camera rotation.",
+            { "CameraFollowTarget" },
+            "Disable ClassicAPI Follow",
+            function()
+                CAS.SafeSetCVar("CameraFollowTarget", "0")
+            end
+        )
+    end
+
+    -- 14b. ActionCam vs UnitXP SP3 Camera (check UXP_* CVars on v94+ as well)
     if m.unitxp and anyActionCam then
         local activeUxpCam = {}
         if CAS.SafeGetCVar("UXP_CameraFollowTarget") == "1" then table.insert(activeUxpCam, "UXP_CameraFollowTarget") end
@@ -465,6 +496,17 @@ function CAS.ScanOverlaps()
             "ClassicAPI ActionCam + UnitXP SP3 Camera",
             "UnitXP SP3 also offers camera displacement, pitch, follow-target, and organic smoothing. Avoid enabling conflicting camera offsets in both mods at the same time." .. extra,
             { "test_cameraOverShoulder", "test_cameraDynamicPitch", "test_cameraTargetFocusEnemyEnable", "cameraZSmooth" }
+        )
+    end
+
+    -- 14c. Scored Tab-Targeting (v1.25.2+) + UnitXP SP3
+    if m.unitxp and CAS.SafeGetCVar("TargetNearestUseNew") == "1" then
+        AddOverlap(
+            "INFO",
+            "tab_target_unitxp",
+            "ClassicAPI Scored Tab-Targeting + UnitXP SP3",
+            "TargetNearestUseNew=1 upgrades standard Tab (TargetNearestEnemy) to ClassicAPI's scored list. UnitXP SP3's separate custom targeting keybinds remain unaffected.",
+            { "TargetNearestUseNew" }
         )
     end
 
