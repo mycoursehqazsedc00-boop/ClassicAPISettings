@@ -71,6 +71,18 @@ CAS.Tabs = {
                 label = "Auto Unshift (Druid / Ghost Wolf)",
                 desc = "Automatically leave shapeshift form when casting an incompatible spell, using items, or talking to NPCs.",
             },
+            {
+                kind = "bool",
+                key = "autoLootDefault",
+                label = "Auto-Loot by Default",
+                desc = "Automatically loot all items & money without holding Shift (hold Shift to open loot window instead). Note: overridden if an addon calls SuperWoW SetAutoloot(val).",
+            },
+            {
+                kind = "bool",
+                key = "spellClampingEnable",
+                label = "Clamp AoE Reticle Spells to Range",
+                desc = "Clamps ground-targeted spells (C_Spell.CastAtCursor/Unit) to valid spell min/max range instead of failing (default 1).",
+            },
 
             { kind = "header", label = "Interface & Visual QoL" },
             {
@@ -1129,6 +1141,76 @@ CAS.Tabs = {
                 label = "Non-Target Nameplate Alpha",
                 desc = "Alpha of non-target default Blizzard nameplates (default 0.5).",
                 min = 0.1, max = 1.0, step = 0.05, fmt = "%.2f",
+            },
+
+            { kind = "header", label = "Nameplate Distance & Stacking (v1.26.2+)" },
+            {
+                kind = "slider",
+                key = "nameplateMaxDistance",
+                minVersion = 12602, minVersionStr = "v1.26.2",
+                label = "Nameplate Max Distance (yds)",
+                desc = "Farthest distance in yards at which units show nameplates (default 41, engine supports 0-1000). Takes effect immediately.",
+                min = 10, max = 120, step = 1, fmt = "%d",
+            },
+            {
+                kind = "api_bool",
+                key = "nameplateStackEnemy",
+                minVersion = 12602, minVersionStr = "v1.26.2",
+                label = "Stack Enemy Nameplates (nameplateStackingTypes)",
+                desc = "Smoothly stacks overlapping enemy nameplates vertically instead of pushing them apart in all directions.",
+                get = function()
+                    if C_CVar and type(C_CVar.GetCVarBitfield) == "function" then
+                        local bit = (Enum and Enum.NamePlateStackType and Enum.NamePlateStackType.Enemy) or 1
+                        local ok, v = pcall(C_CVar.GetCVarBitfield, "nameplateStackingTypes", bit)
+                        return ok and (v and true or false) or false
+                    end
+                    return false
+                end,
+                set = function(val)
+                    if C_CVar and type(C_CVar.SetCVarBitfield) == "function" then
+                        local bit = (Enum and Enum.NamePlateStackType and Enum.NamePlateStackType.Enemy) or 1
+                        pcall(C_CVar.SetCVarBitfield, "nameplateStackingTypes", bit, val and true or false)
+                    end
+                end,
+                default = false,
+            },
+            {
+                kind = "api_bool",
+                key = "nameplateStackFriendly",
+                minVersion = 12602, minVersionStr = "v1.26.2",
+                label = "Stack Friendly Nameplates (nameplateStackingTypes)",
+                desc = "Smoothly stacks overlapping friendly nameplates vertically instead of pushing them apart.",
+                get = function()
+                    if C_CVar and type(C_CVar.GetCVarBitfield) == "function" then
+                        local bit = (Enum and Enum.NamePlateStackType and Enum.NamePlateStackType.Friendly) or 2
+                        local ok, v = pcall(C_CVar.GetCVarBitfield, "nameplateStackingTypes", bit)
+                        return ok and (v and true or false) or false
+                    end
+                    return false
+                end,
+                set = function(val)
+                    if C_CVar and type(C_CVar.SetCVarBitfield) == "function" then
+                        local bit = (Enum and Enum.NamePlateStackType and Enum.NamePlateStackType.Friendly) or 2
+                        pcall(C_CVar.SetCVarBitfield, "nameplateStackingTypes", bit, val and true or false)
+                    end
+                end,
+                default = false,
+            },
+            {
+                kind = "slider",
+                key = "nameplateOverlapH",
+                minVersion = 12602, minVersionStr = "v1.26.2",
+                label = "Nameplate Horizontal Overlap Scale",
+                desc = "Width multiplier for nameplate overlap detection (default 0.8). Smaller lets side-by-side plates sit closer.",
+                min = 0.1, max = 2.0, step = 0.05, fmt = "%.2f",
+            },
+            {
+                kind = "slider",
+                key = "nameplateOverlapV",
+                minVersion = 12602, minVersionStr = "v1.26.2",
+                label = "Nameplate Vertical Overlap Scale",
+                desc = "Height multiplier for stacked nameplate spacing (default 1.1). Smaller packs stacked plates tighter.",
+                min = 0.1, max = 3.0, step = 0.05, fmt = "%.2f",
             },
 
             { kind = "header", label = "Nameplate Unit Filters (Engine-Level, v1.24.3+)" },

@@ -94,6 +94,12 @@ function CAS.SaveProfile(name)
         local ok, fps = pcall(GetMaxAnimFramerate)
         if ok and type(fps) == "number" then snap.maxAnimFPS = fps end
     end
+    if C_CVar and type(C_CVar.GetCVarBitfield) == "function" and CAS.IsCVarSupported("nameplateStackingTypes") then
+        local okE, vE = pcall(C_CVar.GetCVarBitfield, "nameplateStackingTypes", 1)
+        local okF, vF = pcall(C_CVar.GetCVarBitfield, "nameplateStackingTypes", 2)
+        if okE then snap.npStackEnemy = vE and true or false end
+        if okF then snap.npStackFriendly = vF and true or false end
+    end
     profiles[name] = snap
     return true, nil
 end
@@ -123,6 +129,10 @@ function CAS.LoadProfile(name)
     end
     if type(snap.maxAnimFPS) == "number" and type(SetMaxAnimFramerate) == "function" then
         pcall(SetMaxAnimFramerate, snap.maxAnimFPS)
+    end
+    if C_CVar and type(C_CVar.SetCVarBitfield) == "function" and CAS.IsCVarSupported("nameplateStackingTypes") then
+        if snap.npStackEnemy ~= nil then pcall(C_CVar.SetCVarBitfield, "nameplateStackingTypes", 1, snap.npStackEnemy) end
+        if snap.npStackFriendly ~= nil then pcall(C_CVar.SetCVarBitfield, "nameplateStackingTypes", 2, snap.npStackFriendly) end
     end
     return true, applied, skipped, nil
 end
@@ -160,6 +170,12 @@ function CAS.ExportCurrentSettings()
             table.insert(parts, "__maxAnimFPS=" .. tostring(fps))
         end
     end
+    if C_CVar and type(C_CVar.GetCVarBitfield) == "function" and CAS.IsCVarSupported("nameplateStackingTypes") then
+        local okE, vE = pcall(C_CVar.GetCVarBitfield, "nameplateStackingTypes", 1)
+        local okF, vF = pcall(C_CVar.GetCVarBitfield, "nameplateStackingTypes", 2)
+        if okE and vE then table.insert(parts, "__npStackEnemy=1") end
+        if okF and vF then table.insert(parts, "__npStackFriendly=1") end
+    end
     if table.getn(parts) == 0 then
         return "CAS1|DEFAULTS"
     end
@@ -194,6 +210,14 @@ function CAS.ImportSettingsString(str)
                 local num = tonumber(v)
                 if num and type(SetMaxAnimFramerate) == "function" then
                     pcall(SetMaxAnimFramerate, num)
+                    applied = applied + 1
+                else
+                    skipped = skipped + 1
+                end
+            elseif k == "__npStackEnemy" or k == "__npStackFriendly" then
+                local bit = (k == "__npStackEnemy") and 1 or 2
+                if C_CVar and type(C_CVar.SetCVarBitfield) == "function" and CAS.IsCVarSupported("nameplateStackingTypes") then
+                    pcall(C_CVar.SetCVarBitfield, "nameplateStackingTypes", bit, v == "1")
                     applied = applied + 1
                 else
                     skipped = skipped + 1

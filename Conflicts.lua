@@ -4,8 +4,8 @@
 ClassicAPISettings = ClassicAPISettings or {}
 local CAS = ClassicAPISettings
 
-CAS.TARGET_CLASSICAPI_VERSION = 12502
-CAS.TARGET_CLASSICAPI_STRING = "v1.25.2"
+CAS.TARGET_CLASSICAPI_VERSION = 12602
+CAS.TARGET_CLASSICAPI_STRING = "v1.26.2"
 
 CAS.Mods = {
     classicapi = false,
@@ -209,6 +209,11 @@ function CAS.GetItemSupportStatus(item)
     elseif item.kind == "api_bool" then
         if item.key == "C_PlayerCache" and (not C_PlayerCache or type(C_PlayerCache.IsEnabled) ~= "function") then
             return false, "C_PlayerCache API is unavailable in your ClassicAPI build."
+        end
+        if (item.key == "nameplateStackEnemy" or item.key == "nameplateStackFriendly") then
+            if not C_CVar or type(C_CVar.GetCVarBitfield) ~= "function" or not CAS.IsCVarSupported("nameplateStackingTypes") then
+                return false, "nameplateStackingTypes bitfield CVar requires ClassicAPI v1.26.2+."
+            end
         end
     elseif item.kind == "api_slider" then
         if item.key == "MaxAnimFramerate" and type(SetMaxAnimFramerate) ~= "function" then
@@ -433,6 +438,23 @@ function CAS.ScanOverlaps()
                 { "nameplateSelectedAlpha", "nameplateNotSelectedAlpha" }
             )
         end
+    end
+
+    -- 11b. nameplateMaxDistance (v1.26.2+) vs Nampower NP_NameplateDistance
+    local capiNpDist = tonumber(CAS.SafeGetCVar("nameplateMaxDistance"))
+    local npNpDist = tonumber(CAS.SafeGetCVar("NP_NameplateDistance"))
+    if capiNpDist and npNpDist and math.abs(capiNpDist - npNpDist) > 0.5 then
+        AddOverlap(
+            "INFO",
+            "nameplate_distance_mismatch",
+            "Nameplate Distance mismatch (ClassicAPI vs Nampower)",
+            string.format("ClassicAPI nameplateMaxDistance=%d differs from Nampower NP_NameplateDistance=%d. Whichever is set last takes effect; ClassicAPI applies on startup.", capiNpDist, npNpDist),
+            { "nameplateMaxDistance" },
+            "Sync Nampower to ClassicAPI",
+            function()
+                CAS.SafeSetCVar("NP_NameplateDistance", tostring(capiNpDist))
+            end
+        )
     end
 
     -- 12. !BugGrabber active (ClassicAPI error window yields to BugGrabber)
