@@ -4,8 +4,8 @@
 ClassicAPISettings = ClassicAPISettings or {}
 local CAS = ClassicAPISettings
 
-CAS.TARGET_CLASSICAPI_VERSION = 12602
-CAS.TARGET_CLASSICAPI_STRING = "v1.26.2"
+CAS.TARGET_CLASSICAPI_VERSION = 12702
+CAS.TARGET_CLASSICAPI_STRING = "v1.27.2"
 
 CAS.Mods = {
     classicapi = false,
@@ -453,6 +453,22 @@ function CAS.ScanOverlaps()
             "Sync Nampower to ClassicAPI",
             function()
                 CAS.SafeSetCVar("NP_NameplateDistance", tostring(capiNpDist))
+            end
+        )
+    end
+
+    -- 11c. nameplateOccludedAlphaMult (v1.27.2+) vs UnitXP SP3 UXP_ModernNameplateDistance
+    local npOcc = tonumber(CAS.SafeGetCVar("nameplateOccludedAlphaMult"))
+    if m.unitxp and npOcc and npOcc < 1 and CAS.SafeGetCVar("UXP_ModernNameplateDistance") == "1" then
+        AddOverlap(
+            "WARN",
+            "nameplate_occluded_uxp",
+            "Occluded Nameplate Alpha overridden by UnitXP SP3",
+            "nameplateOccludedAlphaMult (" .. string.format("%.2f", npOcc) .. ") fades out-of-LoS nameplates, but UnitXP SP3 UXP_ModernNameplateDistance=1 hides occluded nameplates completely. Set UXP_ModernNameplateDistance=0 to see them fade instead.",
+            { "nameplateOccludedAlphaMult" },
+            "Disable UXP Occlusion",
+            function()
+                CAS.SafeSetCVar("UXP_ModernNameplateDistance", "0")
             end
         )
     end

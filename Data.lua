@@ -83,6 +83,14 @@ CAS.Tabs = {
                 label = "Clamp AoE Reticle Spells to Range",
                 desc = "Clamps ground-targeted spells (C_Spell.CastAtCursor/Unit) to valid spell min/max range instead of failing (default 1).",
             },
+            {
+                kind = "slider",
+                key = "spellClampingMinRange",
+                dependsOn = { { cvar = "spellClampingEnable", values = { "1" }, reason = "Spell Reticle Clamping is Off" } },
+                label = "Spell Clamping Min Range (yds)",
+                desc = "Minimum range under which reticle positions are not pushed out (0 = default 1.75 yds).",
+                min = 0, max = 15, step = 0.25, fmt = "%.2f",
+            },
 
             { kind = "header", label = "Interface & Visual QoL" },
             {
@@ -1119,6 +1127,13 @@ CAS.Tabs = {
                 label = "Enable Lua CPU Profiling (Requires /reload)",
                 desc = "Enables *CPUUsage functions for /profiler. Adds CPU overhead; disable after profiling.",
             },
+            {
+                kind = "slider",
+                key = "addonPerformanceMsgWarning",
+                label = "AddOn Performance Warning Threshold (%)",
+                desc = "Threshold (% of application performance) to warn when an addon uses excessive CPU (0 = disabled).",
+                min = 0, max = 100, step = 5, fmt = "%d%%",
+            },
 
             { kind = "header", label = "Default Nameplate Appearance" },
             {
@@ -1138,9 +1153,17 @@ CAS.Tabs = {
             {
                 kind = "slider",
                 key = "nameplateNotSelectedAlpha",
-                label = "Non-Target Nameplate Alpha",
-                desc = "Alpha of non-target default Blizzard nameplates (default 0.5).",
-                min = 0.1, max = 1.0, step = 0.05, fmt = "%.2f",
+                label = "Non-Target Nameplate Alpha (-1 = Off)",
+                desc = "Alpha of non-target default nameplates when you have a target (default 0.5). Set negative (e.g. -1) to disable target dimming so nameplateOccludedAlphaMult applies with a target.",
+                min = -1.0, max = 1.0, step = 0.05, fmt = "%.2f",
+            },
+            {
+                kind = "slider",
+                key = "nameplateOccludedAlphaMult",
+                minVersion = 12702, minVersionStr = "v1.27.2",
+                label = "Occluded (Out-of-LoS) Nameplate Alpha Mult",
+                desc = "Multiplies alpha of default nameplates behind walls/obstacles (default 1.0 = no fade, 0.4 = faint, 0 = hidden). Set nameplateNotSelectedAlpha to -1 to also apply while targeting.",
+                min = 0.0, max = 1.0, step = 0.05, fmt = "%.2f",
             },
 
             { kind = "header", label = "Nameplate Distance & Stacking (v1.26.2+)" },
